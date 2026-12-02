@@ -1,1 +1,400 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ԹԶուգ - Admin Panel</title>
+    <style>
+        :root {
+            --bg-color: #F5F5F0;
+            --card-bg: #FFFFFF;
+            --primary-brown: #4E342E;
+            --text-dark: #2D2D2D;
+            --text-gray: #888888;
+            --accent-green-bg: #E8F5E9;
+            --accent-green-text: #2E7D32;
+            --accent-orange-bg: #FFF3E0;
+            --accent-orange-text: #EF6C00;
+            --btn-black: #1A1A1A;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { width: 100%; max-width: 600px; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { 
+            width: 40px; height: 40px; background: var(--primary-brown); color: white; 
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.2rem;
+        }
+        .brand h1 { margin: 0; font-size: 1.2rem; color: var(--primary-brown); }
+        .brand span { font-size: 0.7rem; color: var(--text-gray); letter-spacing: 1px; }
+        .status-badge {
+            background: var(--accent-green-bg); color: var(--accent-green-text);
+            padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+        }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card {
+            background: var(--card-bg); padding: 15px; border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: flex;
+            flex-direction: column; justify-content: space-between; height: 110px;
+        }
+        .stat-header { display: flex; justify-content: space-between; color: var(--text-gray); font-size: 0.8rem; font-weight: 600; }
+        .stat-value { font-size: 2rem; font-weight: bold; color: var(--text-dark); margin: 5px 0; }
+        .stat-desc { font-size: 0.75rem; color: var(--text-gray); }
+
+        .action-box {
+            background: var(--primary-brown); color: white; border-radius: 20px;
+            padding: 25px; text-align: center; margin-bottom: 25px; position: relative; overflow: hidden;
+        }
+        .current-label { font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px; }
+        .big-number { font-size: 3.5rem; font-weight: bold; line-height: 1; margin: 10px 0; }
+        .sub-text { font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; }
+        
+        .action-btns { display: flex; gap: 10px; }
+        .btn-main {
+            flex: 2; background: var(--btn-black); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-secondary {
+            flex: 1; background: rgba(255,255,255,0.1); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer;
+        }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .section-title { font-size: 1.1rem; font-weight: bold; color: var(--text-dark); }
+        .count-badge { background: #E3F2FD; color: #1565C0; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+
+        .queue-list { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .queue-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+        .queue-item:last-child { border-bottom: none; }
+        
+        .q-left { display: flex; align-items: center; gap: 15px; }
+        .q-num-circle {
+            width: 36px; height: 36px; background: #F5F5F0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: var(--primary-brown);
+        }
+        .q-info h4 { margin: 0; font-size: 0.95rem; color: var(--text-dark); }
+        .q-info p { margin: 4px 0 0; font-size: 0.75rem; color: var(--text-gray); }
+        
+        .q-status {
+            background: var(--accent-orange-bg); color: var(--accent-orange-text);
+            padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+        }
+
+        /* NEW: Registration Form Styles */
+        .reg-form {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .reg-form h3 {
+            margin: 0 0 15px 0;
+            font-size: 1rem;
+            color: var(--primary-brown);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #EFEBE9;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        .form-input:focus {
+            border-color: var(--primary-brown);
+        }
+        .btn-register {
+            width: 100%;
+            background: var(--primary-brown);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .btn-register:hover {
+            background: #3E2723;
+        }
+
+        .footer-btn {
+            width: 100%; background: var(--btn-black); color: white; border: none;
+            padding: 16px; border-radius: 14px; font-weight: bold; margin-top: 20px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 100;
+        }
+        .toast.show { opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">Թ</div>
+            <div class="brand">
+                <h1>ԹԶուգ</h1>
+                <span>SMART QUEUE MANAGEMENT</span>
+            </div>
+        </div>
+        <div class="status-badge">Համակարգը ակտիվ է 🟢</div>
+    </header>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header"><span>Սպասողներ</span> <span>👥</span></div>
+            <div class="stat-value" id="waitingCount">0</div>
+            <div class="stat-desc">Հերթում գտնվող անձինք</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header"><span>Սպասարկված</span> <span>✅</span></div>
+            <div class="stat-value" id="servedCount">0</div>
+            <div class="stat-desc">Այսօրվա ընթացքում</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header"><span>Ազատ խցիկներ</span> <span>🚽</span></div>
+            <div class="stat-value" id="freeStalls">1</div>
+            <div class="stat-desc">Ընդհանուր՝ 1</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header"><span>Զբաղված խցիկներ</span> <span>⏱️</span></div>
+            <div class="stat-value" id="busyStalls">0</div>
+            <div class="stat-desc">Ընթացիկ պահին</div>
+        </div>
+    </div>
+
+    <!-- Main Action Box -->
+    <div class="action-box">
+        <div class="current-label">Ընթացիկ սպասարկվող</div>
+        <div class="big-number" id="currentServingNum">--</div>
+        <div class="sub-text" id="stallStatusText">Խցիկն ազատ է</div>
+        
+        <div class="action-btns">
+            <button class="btn-main" id="mainActionBtn" onclick="handleMainAction()">
+                🔔 Հաջորդը
+            </button>
+            <button class="btn-secondary" onclick="skipPerson()">
+                ✕ Անցնել
+            </button>
+        </div>
+    </div>
+
+    <!-- NEW: Registration Form -->
+    <div class="reg-form">
+        <h3>➕ Նոր գրանցում</h3>
+        <div class="form-row">
+            <input type="text" id="firstName" class="form-input" placeholder="Անուն">
+            <input type="text" id="lastName" class="form-input" placeholder="Ազգանուն">
+        </div>
+        <input type="tel" id="phone" class="form-input" placeholder="Հեռախոսահամար (+374...)" style="margin-bottom: 10px;">
+        <button class="btn-register" onclick="addVisitor()">Գրանցել հերթում</button>
+    </div>
+
+    <!-- Queue List -->
+    <div class="section-header">
+        <span class="section-title">Հերթի կառավարում</span>
+        <span class="count-badge" id="listCountBadge">0 հոգի</span>
+    </div>
+
+    <div class="queue-list" id="queueList">
+        <div style="padding:20px; text-align:center; color:#888;">Հերթը դատարկ է</div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<script>
+    // --- CONFIGURATION ---
+    const ADMIN_PHONE = "093933627"; 
+    
+    // State
+    let queue = [];
+    let currentServing = null;
+    let servedTotal = 0;
+    let totalStalls = 1; 
+    let isStallBusy = false;
+    let nextId = 100;
+
+    // --- DOM ELEMENTS ---
+    const elWaiting = document.getElementById('waitingCount');
+    const elServed = document.getElementById('servedCount');
+    const elFree = document.getElementById('freeStalls');
+    const elBusy = document.getElementById('busyStalls');
+    const elCurrentNum = document.getElementById('currentServingNum');
+    const elStallText = document.getElementById('stallStatusText');
+    const elMainBtn = document.getElementById('mainActionBtn');
+    const elQueueList = document.getElementById('queueList');
+    const elListBadge = document.getElementById('listCountBadge');
+    const toast = document.getElementById('toast');
+
+    function init() { updateUI(); }
+
+    function updateUI() {
+        elWaiting.innerText = queue.length;
+        elServed.innerText = servedTotal;
+        
+        if (isStallBusy) {
+            elFree.innerText = "0";
+            elBusy.innerText = "1";
+            elStallText.innerText = "Խցիկը զբաղված է...";
+            elMainBtn.innerHTML = "✅ Ավարտել (Ազատել)";
+            elMainBtn.style.background = "#2E7D32";
+        } else {
+            elFree.innerText = "1";
+            elBusy.innerText = "0";
+            elStallText.innerText = "Խցիկն ազատ է";
+            elMainBtn.innerHTML = "🔔 Հաջորդը";
+            elMainBtn.style.background = "#1A1A1A";
+        }
+
+        elCurrentNum.innerText = currentServing ? currentServing.toString().slice(-2) : "--";
+        elListBadge.innerText = queue.length + " հոգի";
+
+        elQueueList.innerHTML = '';
+        if(queue.length === 0) {
+            elQueueList.innerHTML = '<div style="padding:20px; text-align:center; color:#888;">Հերթը դատարկ է</div>';
+        } else {
+            queue.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'queue-item';
+                // Display Full Name in the list
+                item.innerHTML = `
+                    <div class="q-left">
+                        <div class="q-num-circle">${p.id.toString().slice(-2)}</div>
+                        <div class="q-info">
+                            <h4>${p.firstName} ${p.lastName}</h4>
+                            <p>${p.time} • ${p.phone}</p>
+                        </div>
+                    </div>
+                    <div class="q-status">Սպասում է</div>
+                `;
+                elQueueList.appendChild(item);
+            });
+        }
+    }
+
+    function handleMainAction() {
+        if (isStallBusy) {
+            finishSession();
+        } else {
+            callNext();
+        }
+    }
+
+    function callNext() {
+        if (queue.length === 0) {
+            showToast("❌ Հերթը դատարկ է");
+            return;
+        }
+
+        const nextPerson = queue.shift();
+        currentServing = nextPerson.id;
+        isStallBusy = true; 
+        
+        // SMS includes Full Name now
+        sendSMS(nextPerson.phone, `🚽 ԹԶուգ: ${nextPerson.firstName} ${nextPerson.lastName}, Ձեր հերթն է (#${nextPerson.id}): Խնդրում ենք մոտենալ:`);
+        
+        updateUI();
+        showToast(`✅ ${nextPerson.firstName} ${nextPerson.lastName} կանչված է`);
+    }
+
+    function finishSession() {
+        isStallBusy = false;
+        currentServing = null;
+        servedTotal++;
+        updateUI();
+        showToast("🟢 Խցիկն ազատվեց");
+    }
+
+    function skipPerson() {
+        if (queue.length === 0) return;
+        const skipped = queue.shift();
+        queue.push(skipped);
+        updateUI();
+        showToast(`⏭️ ${skipped.firstName} բաց է թողնվել`);
+    }
+
+    // NEW: Add Visitor with First & Last Name
+    function addVisitor() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        if (!firstName || !lastName || !phone) {
+            alert("Խնդրում ենք լրացնել բոլոր դաշտերը (Անուն, Ազգանուն, Հեռախոս)");
+            return;
+        }
+
+        nextId++;
+        const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        
+        queue.push({ 
+            id: nextId, 
+            firstName: firstName, 
+            lastName: lastName, 
+            phone: phone, 
+            time: now 
+        });
+
+        // Clear inputs
+        document.getElementById('firstName').value = '';
+        document.getElementById('lastName').value = '';
+        document.getElementById('phone').value = '';
+
+        updateUI();
+        showToast(`✅ ${firstName} ${lastName} գրանցված է (#${nextId})`);
+    }
+
+    function sendSMS(toPhone, message) {
+        console.log(`[SMS FROM ${ADMIN_PHONE}] To: ${toPhone} | Msg: ${message}`);
+        showToast(`📩 SMS ուղարկված է ${toPhone}-ին`);
+    }
+
+    function showToast(msg) {
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    init();
+</script>
+
+</body>
+</html>
 
