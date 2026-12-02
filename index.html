@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ԹԶուգ - Admin Panel</title>
+    <title>ԹԶուգ - Smart Queue</title>
     <style>
         :root {
             --bg-color: #F5F5F0;
@@ -42,9 +42,17 @@
         .logo-img { width: 50px; height: 50px; object-fit: contain; border-radius: 8px; }
         .brand h1 { margin: 0; font-size: 1.3rem; color: var(--primary-brown); line-height: 1.2; }
         .brand span { font-size: 0.7rem; color: var(--text-gray); letter-spacing: 1px; text-transform: uppercase; }
-        .status-badge {
+        
+        /* Admin Login Button */
+        .admin-login-btn {
+            background: transparent; border: 1px solid var(--primary-brown);
+            color: var(--primary-brown); padding: 6px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: all 0.2s;
+        }
+        .admin-login-btn:hover { background: var(--primary-brown); color: white; }
+        .admin-active-badge {
             background: var(--accent-green-bg); color: var(--accent-green-text);
-            padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+            padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: none;
         }
 
         /* Marquee */
@@ -59,6 +67,10 @@
         }
         @keyframes scroll-left { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
         .marquee-container:hover .marquee-content { animation-play-state: paused; }
+
+        /* ADMIN ONLY SECTION (Hidden by default) */
+        .admin-controls { display: none; margin-bottom: 20px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
         .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
         .stat-card {
@@ -87,6 +99,11 @@
         .btn-secondary {
             flex: 1; background: rgba(255,255,255,0.1); color: white; border: none;
             padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer;
+        }
+        .btn-logout {
+            width: 100%; margin-top: 10px; background: transparent; 
+            border: 1px solid rgba(255,255,255,0.3); color: white; padding: 8px;
+            border-radius: 8px; font-size: 0.8rem; cursor: pointer;
         }
 
         .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
@@ -127,6 +144,17 @@
             padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 5px;
         }
 
+        /* NEW: User Feedback Card */
+        .user-feedback {
+            background: #EFEBE9; border-radius: 12px; padding: 15px;
+            margin-top: 15px; text-align: center; display: none;
+            border: 1px dashed var(--primary-brown);
+        }
+        .people-ahead-count {
+            font-size: 2.5rem; font-weight: 800; color: var(--primary-brown); line-height: 1;
+        }
+        .people-ahead-label { font-size: 0.9rem; color: var(--text-gray); margin-top: 5px; }
+
         .toast {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
             background: #333; color: white; padding: 12px 24px; border-radius: 30px;
@@ -148,7 +176,8 @@
                 <span>Smart Queue Management</span>
             </div>
         </div>
-        <div class="status-badge">Համակարգը ակտիվ է 🟢</div>
+        <button id="loginBtn" class="admin-login-btn" onclick="checkAdminPassword()">🔒 Աշխատակից</button>
+        <div id="adminBadge" class="admin-active-badge">✅ Admin</div>
     </header>
 
     <div class="marquee-container">
@@ -157,44 +186,49 @@
         </div>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-header"><span>Սպասողներ</span> <span>👥</span></div>
-            <div class="stat-value" id="waitingCount">0</div>
-            <div class="stat-desc">Հերթում գտնվող անձինք</div>
+    <!-- ADMIN CONTROLS (HIDDEN BY DEFAULT) -->
+    <div id="adminPanel" class="admin-controls">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header"><span>Սպասողներ</span> <span>👥</span></div>
+                <div class="stat-value" id="waitingCount">0</div>
+                <div class="stat-desc">Հերթում գտնվող անձինք</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Սպասարկված</span> <span>✅</span></div>
+                <div class="stat-value" id="servedCount">0</div>
+                <div class="stat-desc">Այսօրվա ընթացքում</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Ազատ խցիկներ</span> <span>🚽</span></div>
+                <div class="stat-value" id="freeStalls">1</div>
+                <div class="stat-desc">Ընդհանուր՝ 1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Զբաղված խցիկներ</span> <span>⏱️</span></div>
+                <div class="stat-value" id="busyStalls">0</div>
+                <div class="stat-desc">Ընթացիկ պահին</div>
+            </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Սպասարկված</span> <span>✅</span></div>
-            <div class="stat-value" id="servedCount">0</div>
-            <div class="stat-desc">Այսօրվա ընթացքում</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Ազատ խցիկներ</span> <span>🚽</span></div>
-            <div class="stat-value" id="freeStalls">1</div>
-            <div class="stat-desc">Ընդհանուր՝ 1</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-header"><span>Զբաղված խցիկներ</span> <span>⏱️</span></div>
-            <div class="stat-value" id="busyStalls">0</div>
-            <div class="stat-desc">Ընթացիկ պահին</div>
+
+        <div class="action-box">
+            <div class="current-label">Ընթացիկ սպասարկվող</div>
+            <div class="big-number" id="currentServingNum">--</div>
+            <div class="sub-text" id="stallStatusText">Խցիկն ազատ է</div>
+            
+            <div class="action-btns">
+                <button class="btn-main" id="mainActionBtn" onclick="handleMainAction()">
+                    🔔 Հաջորդը
+                </button>
+                <button class="btn-secondary" onclick="skipPerson()">
+                    ✕ Անցնել
+                </button>
+            </div>
+            <button class="btn-logout" onclick="logoutAdmin()">🔓 Դուրս գալ ադմինից</button>
         </div>
     </div>
 
-    <div class="action-box">
-        <div class="current-label">Ընթացիկ սպասարկվող</div>
-        <div class="big-number" id="currentServingNum">--</div>
-        <div class="sub-text" id="stallStatusText">Խցիկն ազատ է</div>
-        
-        <div class="action-btns">
-            <button class="btn-main" id="mainActionBtn" onclick="handleMainAction()">
-                🔔 Հաջորդը
-            </button>
-            <button class="btn-secondary" onclick="skipPerson()">
-                ✕ Անցնել
-            </button>
-        </div>
-    </div>
-
+    <!-- PUBLIC REGISTRATION FORM (ALWAYS VISIBLE) -->
     <div class="reg-form">
         <h3>➕ Նոր գրանցում</h3>
         <div class="form-row">
@@ -203,8 +237,16 @@
         </div>
         <input type="tel" id="phone" class="form-input" placeholder="Հեռախոսահամար (+374...) *" style="margin-bottom: 10px;">
         <button class="btn-register" onclick="addVisitor()">Գրանցել հերթում</button>
+        
+        <!-- NEW: FEEDBACK FOR USER -->
+        <div id="userFeedback" class="user-feedback">
+            <div class="people-ahead-count" id="aheadCount">0</div>
+            <div class="people-ahead-label">👥 Ձեզնից առաջ սպասում է</div>
+            <div style="font-size: 0.8rem; color: #666; margin-top: 8px;">Խնդրում ենք սպասել ծանուցմանը</div>
+        </div>
     </div>
 
+    <!-- QUEUE LIST (ALWAYS VISIBLE) -->
     <div class="section-header">
         <span class="section-title">Հերթի կառավարում</span>
         <span class="count-badge" id="listCountBadge">0 հոգի</span>
@@ -221,7 +263,8 @@
     // ==========================================
     // ⚙️ CONFIGURATION
     // ==========================================
-    const ADMIN_PHONE = "37493933627"; // Your phone number for notifications
+    const ADMIN_PHONE = "+37493933627"; 
+    const ADMIN_PASSWORD = "admin123"; // CHANGE THIS PASSWORD
 
     // ==========================================
     // STATE & LOGIC
@@ -232,7 +275,9 @@
     let totalStalls = 1; 
     let isStallBusy = false;
     let nextId = 100;
+    let isAdminLoggedIn = false;
 
+    // DOM Elements
     const elWaiting = document.getElementById('waitingCount');
     const elServed = document.getElementById('servedCount');
     const elFree = document.getElementById('freeStalls');
@@ -243,10 +288,17 @@
     const elQueueList = document.getElementById('queueList');
     const elListBadge = document.getElementById('listCountBadge');
     const toast = document.getElementById('toast');
+    
+    const adminPanel = document.getElementById('adminPanel');
+    const loginBtn = document.getElementById('loginBtn');
+    const adminBadge = document.getElementById('adminBadge');
+    const userFeedback = document.getElementById('userFeedback');
+    const aheadCountEl = document.getElementById('aheadCount');
 
     function init() { updateUI(); }
 
     function updateUI() {
+        // Update Stats
         elWaiting.innerText = queue.length;
         elServed.innerText = servedTotal;
         
@@ -289,33 +341,50 @@
         }
     }
 
+    // --- ADMIN AUTHENTICATION ---
+    function checkAdminPassword() {
+        if (isAdminLoggedIn) return;
+        const inputPass = prompt("Մուտքագրեք ադմինի գաղտնաբառը.");
+        if (inputPass === ADMIN_PASSWORD) {
+            isAdminLoggedIn = true;
+            loginBtn.style.display = 'none';
+            adminBadge.style.display = 'block';
+            adminPanel.style.display = 'block';
+            showToast("✅ Մուտքը հաստատված է");
+            updateUI();
+        } else if (inputPass !== null) {
+            alert("❌ Սխալ գաղտնաբառ");
+        }
+    }
+
+    function logoutAdmin() {
+        isAdminLoggedIn = false;
+        loginBtn.style.display = 'block';
+        adminBadge.style.display = 'none';
+        adminPanel.style.display = 'none';
+        showToast("🔒 Դուք դուրս եք եկել ադմինից");
+    }
+
+    // --- CORE ACTIONS (ONLY WORK IF ADMIN) ---
     function handleMainAction() {
+        if (!isAdminLoggedIn) { alert("Միայն ադմինը կարող է կատարել այս գործողությունը"); return; }
         if (isStallBusy) finishSession();
         else callNext();
     }
 
-    // --- CORE FUNCTION: CALL NEXT (WHATSAPP INTEGRATION - FREE) ---
     function callNext() {
-        if (queue.length === 0) {
-            showToast("❌ Հերթը դատարկ է");
-            return;
-        }
+        if (queue.length === 0) { showToast("❌ Հերթը դատարկ է"); return; }
 
         const nextPerson = queue.shift();
         currentServing = nextPerson.id;
         isStallBusy = true; 
         
-        // Prepare WhatsApp Message
-        const message = `🚽 *ԹԶուգ*%0A%0A${nextPerson.firstName} ${nextPerson.lastName}, Ձեր հերթն է (#${nextPerson.id})!%0AԽնդրում ենք մոտենալ զուգարան:`;
-        
-        // Open WhatsApp with pre-filled message (FREE)
-        const cleanPhone = nextPerson.phone.replace(/[^0-9]/g, '');
-        const waLink = `https://wa.me/${cleanPhone}?text=${message}`;
-        
-        window.open(waLink, '_blank');
+        // SMS Link for Calling (Works on all phones without internet)
+        const message = `🚽 ԹԶուգ: ${nextPerson.firstName} ${nextPerson.lastName}, Ձեր հերթն է (#${nextPerson.id})! Խնդրում ենք մոտենալ զուգարան:`;
+        window.open(`sms:${nextPerson.phone}?body=${encodeURIComponent(message)}`, '_self');
         
         updateUI();
-        showToast(`✅ ${nextPerson.firstName}-ի հերթն է (WhatsApp բացված է)`);
+        showToast(`✅ ${nextPerson.firstName}-ի հերթն է`);
     }
 
     function finishSession() {
@@ -334,7 +403,7 @@
         showToast(`⏭️ ${skipped.firstName} բաց է թողնվել`);
     }
 
-    // --- CORE FUNCTION: ADD VISITOR (WHATSAPP TO ADMIN - FREE) ---
+    // --- PUBLIC ACTION: ADD VISITOR WITH FEEDBACK ---
     function addVisitor() {
         const firstName = document.getElementById('firstName').value.trim();
         const lastName = document.getElementById('lastName').value.trim();
@@ -348,18 +417,17 @@
         nextId++;
         const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
         
-        const newVisitor = { 
-            id: nextId, firstName, lastName, phone, time: now 
-        };
-        
+        const newVisitor = { id: nextId, firstName, lastName, phone, time: now };
         queue.push(newVisitor);
 
-        // Send WhatsApp Notification to Admin via direct link (NO BOT NEEDED)
-        const tgMessage = `🔔 *Նոր գրանցում ԹԶուգ*%0A%0A👤 ${firstName} ${lastName}%0A📞 ${phone}%0A🎫 Հերթ #${nextId}%0A⏰ ${now}`;
-        const adminWaLink = `https://wa.me/${ADMIN_PHONE}?text=${tgMessage}`;
-        
-        // Open WhatsApp to send notification to admin
-        window.open(adminWaLink, '_blank');
+        // 1. SHOW FEEDBACK TO USER (How many people ahead)
+        const peopleAhead = queue.length - 1; // Minus the person who just joined
+        userFeedback.style.display = 'block';
+        aheadCountEl.innerText = peopleAhead;
+
+        // 2. SEND NOTIFICATION TO ADMIN PHONE VIA SMS
+        const notifyMsg = `🔔 Նոր գրանցում ԹԶուգ: ${firstName} ${lastName}, Հերթ #${nextId}, ${now}`;
+        window.open(`sms:${ADMIN_PHONE}?body=${encodeURIComponent(notifyMsg)}`, '_self');
 
         // Clear inputs
         document.getElementById('firstName').value = '';
