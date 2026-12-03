@@ -1,1081 +1,446 @@
-<!DOCTYPE html>
+[3.12.2026 12:47 PM] Lilit: <!DOCTYPE html>
 <html lang="hy">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TZug — Քո հարմարավետ անկյունը</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title>ԹԶուգ - Smart Queue</title>
     <style>
+        :root {
+            --bg-color: #F5F5F0;
+            --card-bg: #FFFFFF;
+            --primary-brown: #4E342E;
+            --text-dark: #2D2D2D;
+            --text-gray: #888888;
+            --accent-green-bg: #E8F5E9;
+            --accent-green-text: #2E7D32;
+            --btn-black: #1A1A1A;
+        }
+
         body {
-            font-family: 'Noto Sans Armenian', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at top right, #eff6ff 0%, #f8fafc 45%, #f1f5f9 100%);
-            min-height: 100vh;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
         }
-        .brand-gradient {
-            background: linear-gradient(135deg, #0f3d68 0%, #1d5d9b 100%);
+
+        .container { width: 100%; max-width: 600px; }
+
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px; 
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
         }
-        .brand-card-shadow {
-            box-shadow: 0 12px 32px -8px rgba(15, 61, 104, 0.12), 0 4px 12px -2px rgba(15, 61, 104, 0.05);
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-img { width: 50px; height: 50px; object-fit: contain; border-radius: 8px; }
+        .brand h1 { margin: 0; font-size: 1.3rem; color: var(--primary-brown); line-height: 1.2; }
+        .brand span { font-size: 0.7rem; color: var(--text-gray); letter-spacing: 1px; text-transform: uppercase; }
+        
+        /* Admin Login Button */
+        .admin-login-btn {
+            background: transparent; border: 1px solid var(--primary-brown);
+            color: var(--primary-brown); padding: 6px 12px; border-radius: 20px;
+            font-size: 0.75rem; font-weight: bold; cursor: pointer; transition: all 0.2s;
         }
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.7; }
-            70% { transform: scale(1.12); opacity: 0; }
-            100% { transform: scale(1.12); opacity: 0; }
+        .admin-login-btn:hover { background: var(--primary-brown); color: white; }
+        .admin-active-badge {
+            background: var(--accent-green-bg); color: var(--accent-green-text);
+            padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; display: none;
         }
-        .pulse-ring::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            border-radius: inherit;
-            border: 2px solid currentColor;
-            animation: pulse-ring 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+
+        /* Marquee */
+        .marquee-container {
+            background: transparent; color: var(--primary-brown); padding: 12px 0;
+            margin-bottom: 20px; overflow: hidden; white-space: nowrap;
+            border-top: 1px solid rgba(78, 52, 46, 0.1); border-bottom: 1px solid rgba(78, 52, 46, 0.1);
         }
+        .marquee-content {
+            display: inline-block; animation: scroll-left 30s linear infinite;
+            font-size: 1rem; font-weight: 600; letter-spacing: 0.5px;
+        }
+        @keyframes scroll-left { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .marquee-container:hover .marquee-content { animation-play-state: paused; }
+
+        /* ADMIN ONLY SECTION (Hidden by default) */
+        .admin-controls { display: none; margin-bottom: 20px; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card {
+            background: var(--card-bg); padding: 15px; border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03); display: flex;
+            flex-direction: column; justify-content: space-between; height: 110px;
+        }
+        .stat-header { display: flex; justify-content: space-between; color: var(--text-gray); font-size: 0.8rem; font-weight: 600; }
+        .stat-value { font-size: 2rem; font-weight: bold; color: var(--text-dark); margin: 5px 0; }
+        .stat-desc { font-size: 0.75rem; color: var(--text-gray); }
+[3.12.2026 12:47 PM] Lilit: .action-box {
+            background: var(--primary-brown); color: white; border-radius: 20px;
+            padding: 25px; text-align: center; margin-bottom: 25px; position: relative; overflow: hidden;
+        }
+        .current-label { font-size: 0.9rem; opacity: 0.8; margin-bottom: 5px; }
+        .big-number { font-size: 3.5rem; font-weight: bold; line-height: 1; margin: 10px 0; }
+        .sub-text { font-size: 0.85rem; opacity: 0.7; margin-bottom: 20px; }
+        
+        .action-btns { display: flex; gap: 10px; }
+        .btn-main {
+            flex: 2; background: var(--btn-black); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-secondary {
+            flex: 1; background: rgba(255,255,255,0.1); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; cursor: pointer;
+        }
+        .btn-logout {
+            width: 100%; margin-top: 10px; background: transparent; 
+            border: 1px solid rgba(255,255,255,0.3); color: white; padding: 8px;
+            border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+        }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .section-title { font-size: 1.1rem; font-weight: bold; color: var(--text-dark); }
+        .count-badge { background: #E3F2FD; color: #1565C0; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+
+        .queue-list { background: var(--card-bg); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .queue-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+        .queue-item:last-child { border-bottom: none; }
+        
+        .q-left { display: flex; align-items: center; gap: 15px; }
+        .q-num-circle {
+            width: 36px; height: 36px; background: #F5F5F0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; color: var(--primary-brown);
+        }
+        .q-info h4 { margin: 0; font-size: 0.95rem; color: var(--text-dark); }
+        .q-info p { margin: 4px 0 0; font-size: 0.75rem; color: var(--text-gray); }
+        
+        .q-status {
+            background: #FFF3E0; color: #EF6C00;
+            padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+        }
+
+        .reg-form {
+            background: var(--card-bg); border-radius: 16px; padding: 20px;
+            margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .reg-form h3 { margin: 0 0 15px 0; font-size: 1rem; color: var(--primary-brown); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .form-input {
+            width: 100%; padding: 12px; border: 2px solid #EFEBE9; border-radius: 10px;
+            font-size: 0.9rem; outline: none; box-sizing: border-box; transition: border-color 0.3s;
+        }
+        .form-input:focus { border-color: var(--primary-brown); }
+        .btn-register {
+            width: 100%; background: var(--primary-brown); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 5px;
+        }
+
+        /* NEW: User Feedback Card */
+        .user-feedback {
+            background: #EFEBE9; border-radius: 12px; padding: 15px;
+            margin-top: 15px; text-align: center; display: none;
+            border: 1px dashed var(--primary-brown);
+        }
+        .people-ahead-count {
+            font-size: 2.5rem; font-weight: 800; color: var(--primary-brown); line-height: 1;
+        }
+        .people-ahead-label { font-size: 0.9rem; color: var(--text-gray); margin-top: 5px; }
+[3.12.2026 12:47 PM] Lilit: .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #333; color: white; padding: 12px 24px; border-radius: 30px;
+            font-size: 0.9rem; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 100;
+        }
+        .toast.show { opacity: 1; }
+
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-sky-200 selection:text-sky-950">
+<body>
 
-    <!-- Top Navigation Header with Custom TZug Emblem -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-sky-100 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <!-- Brand Logo & Motto -->
-            <div class="flex items-center gap-3.5">
-                <!-- Custom SVG Emblem matching the approved TZug design -->
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-[#154c79] shadow-md flex items-center justify-center shrink-0 overflow-hidden p-0.5">
-                    <svg viewBox="0 0 160 160" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#2b7bbb"/>
-                                <stop offset="100%" stop-color="#0d3b66"/>
-                            </linearGradient>
-                        </defs>
-                        <!-- Outer Emblem Circle -->
-                        <circle cx="80" cy="80" r="74" fill="#ffffff" stroke="url(#ringGrad)" stroke-width="5"/>
-                        <!-- Gold Crown -->
-                        <path d="M54 34 L50 20 L61 26 L68 16 L75 26 L84 21 L79 35 Z" fill="#eab308" stroke="#0d3b66" stroke-width="2" stroke-linejoin="round"/>
-                        <!-- Ticket #1 -->
-                        <g transform="translate(36, 26) rotate(-18)">
-                            <rect x="0" y="0" width="20" height="13" rx="2" fill="#ffffff" stroke="#0d3b66" stroke-width="2"/>
-                            <text x="10" y="9.5" font-size="7" font-weight="900" text-anchor="middle" fill="#0d3b66">#1</text>
-                        </g>
-                        <!-- Door Icon on Right -->
-                        <rect x="104" y="42" width="22" height="32" rx="2" fill="#f8fafc" stroke="#0d3b66" stroke-width="2.5"/>
-                        <circle cx="121" cy="58" r="1.8" fill="#16a34a"/>
-                        <!-- Stylized Teresa Chief Silhouette -->
-                        <path d="M58 64 C56 44, 72 34, 88 38 C100 41, 102 55, 95 66 C91 71, 63 71, 58 64 Z" fill="#0d3b66"/>
-                        <ellipse cx="78" cy="56" rx="11" ry="13" fill="#ffffff" stroke="#0d3b66" stroke-width="2.2"/>
-                        <!-- Eyes & Smile -->
-                        <circle cx="74" cy="54" r="1.5" fill="#0d3b66"/>
-                        <circle cx="82" cy="54" r="1.5" fill="#0d3b66"/>
-                        <path d="M74 61 Q78 64 82 61" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
-                        <!-- Pointing Hand -->
-                        <path d="M88 68 L104 60 L106 64 L91 73 Z" fill="#ffffff" stroke="#0d3b66" stroke-width="2"/>
-                        <!-- Green Arrow -->
-                        <path d="M26 74 L52 74" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M48 70 L54 74 L48 78" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        <!-- TZUG Text with Seat Icon -->
-                        <text x="33" y="106" font-size="27" font-weight="900" fill="#154c79" font-family="sans-serif">TZ</text>
-                        <!-- Toilet Seat as U -->
-                        <ellipse cx="81" cy="87" rx="9" ry="10" fill="#e2e8f0" stroke="#0d3b66" stroke-width="2.5"/>
-                        <ellipse cx="81" cy="100" rx="11" ry="6" fill="#ffffff" stroke="#0d3b66" stroke-width="2.5"/>
-                        <ellipse cx="81" cy="100" rx="6" ry="3" fill="#16a34a"/>
-                        <text x="95" y="106" font-size="27" font-weight="900" fill="#154c79" font-family="sans-serif">G</text>
-                        <!-- Bottom Motto -->
-                        <text x="80" y="122" font-size="6.8" font-weight="800" text-anchor="middle" fill="#0d3b66">ՔՈ ՀԱՐՄԱՐԱՎԵՏ</text>
-                        <text x="80" y="131" font-size="6.8" font-weight="800" text-anchor="middle" fill="#0d3b66">ԱՆԿՅՈՒՆԸ</text>
-                    </svg>
-                </div>
-
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#0d3b66]">TZug</h1>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-                            <i class="fa-solid fa-crown text-amber-500"></i> 1 Ազատ Խցիկ
-                        </span>
-                        <span id="live-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                            LIVE
-                        </span>
-                    </div>
-                    <p class="text-xs sm:text-sm font-semibold text-sky-700">Քո հարմարավետ անկյունը</p>
-                </div>
-            </div>
-
-            <!-- Right Controls: Admin Login / Settings -->
-            <div class="flex items-center gap-2">
-                <button id="btn-admin-toggle" onclick="toggleAdminModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-[#0d3b66] hover:bg-[#154c79] text-white shadow-sm transition-all cursor-pointer">
-                    <i class="fa-solid fa-crown text-amber-400"></i>
-                    <span id="admin-btn-label">TZug Մուտք</span>
-                </button>
-                <button id="btn-tg-settings" onclick="toggleTgModal()" class="hidden p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-[#0d3b66] border border-sky-200 transition-all cursor-pointer" title="SMS և Telegram կարգավորումներ">
-                    <i class="fa-solid fa-gear"></i>
-                </button>
-                <button id="btn-admin-logout" onclick="logoutAdmin()" class="hidden p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-all cursor-pointer" title="Դուրս գալ">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
+<div class="container">
+    <header>
+        <div class="logo-area">
+            <img src="https://cdn.shopify.com/s/files/1/0771/6290/5791/files/Whimsical_Gnome_Logo_Badge.png?v=1796191576" alt="ԹԶուգ Լոգո" class="logo-img">
+            <div class="brand">
+                <h1>ԹԶուգ</h1>
+                <span>Smart Queue Management</span>
             </div>
         </div>
+        <button id="loginBtn" class="admin-login-btn" onclick="checkAdminPassword()">🔒 Աշխատակից</button>
+        <div id="adminBadge" class="admin-active-badge">✅ Admin</div>
     </header>
 
-    <!-- Main Container -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="marquee-container">
+        <div class="marquee-content">
+            Բարի գալուստ ԹԶուգ &nbsp;&bull;&nbsp; 🚽 Հարմարավետություն և մաքրություն &nbsp;&bull;&nbsp; 💖 Ձեր հերթը շուտով կհասնի &nbsp;&bull;&nbsp; Բարի գալուստ ԹԶուգ &nbsp;&bull;&nbsp; 🚽 Հարմարավետություն և մաքրություն &nbsp;&bull;&nbsp; 💖 Ձեր հերթը շուտով կհասնի
+        </div>
+    </div>
 
-        <!-- ==================== VISITOR VIEW ==================== -->
-        <div id="visitor-view" class="max-w-xl mx-auto space-y-6">
+    <!-- ADMIN CONTROLS (HIDDEN BY DEFAULT) -->
+    <div id="adminPanel" class="admin-controls">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header"><span>Սպասողներ</span> <span>👥</span></div>
+                <div class="stat-value" id="waitingCount">0</div>
+                <div class="stat-desc">Հերթում գտնվող անձինք</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Սպասարկված</span> <span>✅</span></div>
+                <div class="stat-value" id="servedCount">0</div>
+                <div class="stat-desc">Այսօրվա ընթացքում</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Ազատ խցիկներ</span> <span>🚽</span></div>
+                <div class="stat-value" id="freeStalls">1</div>
+                <div class="stat-desc">Ընդհանուր՝ 1</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header"><span>Զբաղված խցիկներ</span> <span>⏱️</span></div>
+                <div class="stat-value" id="busyStalls">0</div>
+                <div class="stat-desc">Ընթացիկ պահին</div>
+            </div>
+        </div>
+
+        <div class="action-box">
+            <div class="current-label">Ընթացիկ սպասարկվող</div>
+            <div class="big-number" id="currentServingNum">--</div>
+            <div class="sub-text" id="stallStatusText">Խցիկն ազատ է</div>
             
-            <!-- Live Cabin #1 Status & Public Queue Card -->
-            <div class="bg-white rounded-3xl border border-sky-100 brand-card-shadow overflow-hidden">
-                <div class="brand-gradient px-6 py-4 flex items-center justify-between text-white">
-                    <div class="flex items-center gap-2.5">
-                        <i class="fa-solid fa-door-closed text-amber-300"></i>
-                        <span class="font-bold text-sm sm:text-base">Խցիկ №1 — Իրական ժամանակի վիճակ</span>
-                    </div>
-                    <span class="text-xs font-semibold bg-white/15 px-3 py-1 rounded-full">Ընդամենը 1 խցիկ</span>
-                </div>
-
-                <div class="p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div id="visitor-status-icon" class="relative w-13 h-13 w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
-                                <i class="fa-solid fa-door-open"></i>
-                            </div>
-                            <div>
-                                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider">Կարգավիճակ</div>
-                                <div id="visitor-status-text" class="text-lg font-extrabold text-emerald-600">Ազատ է</div>
-                            </div>
-                        </div>
-                        <div class="text-right bg-sky-50/80 px-4 py-2.5 rounded-2xl border border-sky-100 shrink-0">
-                            <div class="text-[11px] text-sky-700 font-bold">Հերթում սպասող</div>
-                            <div id="visitor-queue-count" class="text-lg font-black text-[#0d3b66]">0 հոգի</div>
-                        </div>
-                    </div>
-
-                    <!-- Who is Inside Right Now -->
-                    <div id="visitor-occupant-details" class="hidden mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm bg-rose-50/80 px-4 py-3 rounded-2xl border border-rose-200">
-                        <div class="flex items-center gap-2.5 text-rose-900 font-semibold">
-                            <i class="fa-solid fa-user-lock text-rose-600"></i>
-                            <span>Ներսում է՝ <strong id="visitor-occupant-name" class="font-extrabold"></strong></span>
-                        </div>
-                        <span id="visitor-occupant-timer" class="font-mono font-extrabold text-rose-700 bg-white px-2.5 py-1 rounded-xl border border-rose-200 shadow-2xs">00:00</span>
-                    </div>
-
-                    <!-- Live Public Waiting List -->
-                    <div id="visitor-public-queue-box" class="hidden mt-4 pt-4 border-t border-slate-100">
-                        <div class="text-xs font-extrabold text-[#0d3b66] mb-2.5 flex items-center justify-between">
-                            <span><i class="fa-solid fa-users-line mr-1.5 text-sky-600"></i>Սպասողների հերթը</span>
-                            <span class="text-[11px] font-medium text-slate-400">Ըստ հերթականության</span>
-                        </div>
-                        <div id="visitor-public-queue-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Visitor Registration Card -->
-            <div class="bg-white rounded-3xl border border-sky-100 brand-card-shadow p-6 sm:p-7">
-                <div class="flex items-center gap-3 mb-5">
-                    <div class="w-10 h-10 rounded-2xl bg-sky-100 text-[#0d3b66] flex items-center justify-center text-lg">
-                        <i class="fa-solid fa-ticket"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-[#0d3b66]">Գրանցվել հերթում</h2>
-                        <p class="text-xs text-slate-500">Հերթը հասնելուն պես կստանաք SMS հաղորդագրություն</p>
-                    </div>
-                </div>
-
-                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Ձեր անունը կամ մականունը *</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                            <input type="text" id="input-name" required placeholder="Օրինակ՝ Արամ"
-                                class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:border-[#154c79] focus:ring-4 focus:ring-sky-100 outline-none text-sm font-medium transition-all">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Հեռախոսահամար (SMS ծանուցման համար) *</label>
-                        <div class="relative">
-                            <i class="fa-solid fa-mobile-screen-button absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                            <input type="tel" id="input-phone" required placeholder="+374 XX XXXXXX"
-                                class="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:border-[#154c79] focus:ring-4 focus:ring-sky-100 outline-none text-sm font-medium transition-all">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Շտապողականություն</label>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="urgency" value="normal" checked class="peer sr-only">
-                                <div class="p-3 rounded-2xl border border-slate-200 peer-checked:border-[#0d3b66] peer-checked:bg-sky-50/70 text-center transition-all">
-                                    <div class="text-sm font-bold text-slate-800">🙂 Սովորական</div>
-                                    <div class="text-[11px] text-slate-500">Կսպասեմ հերթով</div>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="urgency" value="urgent" class="peer sr-only">
-                                <div class="p-3 rounded-2xl border border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50/70 text-center transition-all">
-                                    <div class="text-sm font-bold text-amber-800">🔥 Շատ շտապ</div>
-                                    <div class="text-[11px] text-amber-600">Առաջնահերթ նշում</div>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full py-3.5 px-6 rounded-2xl brand-gradient hover:opacity-95 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-900/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
-                        <i class="fa-solid fa-check-circle"></i>
-                        <span>Վերցնել հերթի կտրոն</span>
-                    </button>
-                </form>
-
-                <!-- Visitor's Active Ticket Box -->
-                <div id="visitor-ticket-card" class="hidden mt-6 p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-sky-50 border-2 border-emerald-200">
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="visitor-ticket-status-title" class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Ձեր կտրոնը գրանցված է</span>
-                        <span id="visitor-ticket-num" class="px-3 py-1 rounded-xl bg-[#0d3b66] text-white font-black text-sm">#T-01</span>
-                    </div>
-                    <p id="visitor-ticket-msg" class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed"></p>
-                    <div class="mt-3 pt-3 border-t border-emerald-200/60 flex items-center justify-between text-[11px] text-slate-500">
-                        <span><i class="fa-brands fa-telegram text-sky-600 mr-1"></i>Ծանուցվեց՝ +37493933627</span>
-                        <button onclick="leaveMyQueue()" id="btn-leave-queue" class="text-rose-600 hover:underline font-bold cursor-pointer">Դուրս գալ հերթից</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Live Call Alert Banner for Visitor when it's THEIR turn -->
-        <div id="visitor-turn-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-emerald-400 animate-bounce">
-                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-3">
-                    <i class="fa-solid fa-bell"></i>
-                </div>
-                <h3 class="text-2xl font-black text-[#0d3b66] mb-1">ՁԵՐ ՀԵՐԹՆ Է</h3>
-                <p id="turn-modal-text" class="text-sm font-bold text-slate-700 mb-4">Խցիկ №1-ը ազատվեց, խնդրում ենք մոտենալ։</p>
-                <button onclick="document.getElementById('visitor-turn-modal').classList.add('hidden')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg cursor-pointer">
-                    Հասկացա, գնում եմ
+            <div class="action-btns">
+                <button class="btn-main" id="mainActionBtn" onclick="handleMainAction()">
+                    🔔 Հաջորդը
+                </button>
+                <button class="btn-secondary" onclick="skipPerson()">
+                    ✕ Անցնել
                 </button>
             </div>
+            <button class="btn-logout" onclick="logoutAdmin()">🔓 Դուրս գալ ադմինից</button>
         </div>
-
-        <!-- ==================== ADMIN (TZug) DASHBOARD VIEW ==================== -->
-        <div id="admin-view" class="hidden space-y-6">
-            
-            <!-- Admin Header Banner -->
-            <div class="brand-gradient rounded-3xl p-5 sm:p-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center text-2xl text-amber-300 shrink-0">
-                        <i class="fa-solid fa-crown"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-black">TZug Կառավարման Վահանակ</h2>
-                        <p class="text-xs sm:text-sm text-sky-100">Ծանուցումների գլխավոր համար՝ <strong class="text-amber-300">+37493933627</strong></p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="clearAllData()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/80 text-xs font-bold transition-all cursor-pointer">
-                        <i class="fa-solid fa-trash-can mr-1"></i> Մաքրել բոլորը
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- Left Column: Stall Control & Queue (7 cols) -->
-                <div class="lg:col-span-7 space-y-6">
-                    
-                    <!-- Stall #1 Control Card -->
-                    <div class="bg-white rounded-3xl border border-sky-100 brand-card-shadow p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base sm:text-lg font-extrabold text-[#0d3b66] flex items-center gap-2">
-                                <i class="fa-solid fa-restroom text-sky-600"></i>
-                                Խցիկ №1-ի Կառավարում
-                            </h3>
-                            <span id="stall-badge" class="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-700 border border-emerald-200">ԱԶԱՏ Է</span>
-                        </div>
-
-                        <div id="stall-display-box" class="rounded-2xl p-5 border-2 border-emerald-200 bg-emerald-50/60 mb-5">
-                            <!-- Filled by JS -->
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button id="btn-call-next" onclick="callNextPerson()" class="py-3.5 px-4 rounded-2xl brand-gradient hover:opacity-95 text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
-                                <i class="fa-solid fa-bell"></i>
-                                <span>Ազատվեց / Կանչել հաջորդին</span>
-                            </button>
-                            <button id="btn-release-stall" onclick="releaseStallOnly()" disabled class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
-                                <i class="fa-solid fa-door-open"></i>
-                                <span>Պարզապես ազատել խցիկը</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Waiting Queue List -->
-                    <div class="bg-white rounded-3xl border border-sky-100 brand-card-shadow p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base sm:text-lg font-extrabold text-[#0d3b66] flex items-center gap-2">
-                                <i class="fa-solid fa-list-ol text-sky-600"></i>
-                                Հերթում սպասողներ
-                            </h3>
-                            <span id="queue-count-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-sky-100 text-[#0d3b66]">0 հոգի</span>
-                        </div>
-
-                        <div id="queue-list" class="space-y-3">
-                            <!-- Filled by JS -->
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column: SMS & Telegram Dispatch Log (5 cols) -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white rounded-3xl border border-sky-100 brand-card-shadow p-6 sticky top-24">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base sm:text-lg font-extrabold text-[#0d3b66] flex items-center gap-2">
-                                <i class="fa-solid fa-paper-plane text-sky-600"></i>
-                                SMS և Telegram Մատյան
-                            </h3>
-                            <span class="text-[11px] font-bold text-slate-400">Ուղիղ հաղորդագրություններ</span>
-                        </div>
-
-                        <div id="logs-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
-                            <!-- Filled by JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
+    </div>
+[3.12.2026 12:47 PM] Lilit: <!-- PUBLIC REGISTRATION FORM (ALWAYS VISIBLE) -->
+    <div class="reg-form">
+        <h3>➕ Նոր գրանցում</h3>
+        <div class="form-row">
+            <input type="text" id="firstName" class="form-input" placeholder="Անուն *">
+            <input type="text" id="lastName" class="form-input" placeholder="Ազգանուն *">
         </div>
-    </main>
-
-    <!-- Admin Login Modal -->
-    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sky-100">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                        <i class="fa-solid fa-crown"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-[#0d3b66]">TZug Ադմին Մուտք</h3>
-                </div>
-                <button onclick="toggleAdminModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-500 mb-4">Մուտքագրեք գաղտնաբառը՝ խցիկը և հերթը կառավարելու համար։</p>
-            <form onsubmit="verifyAdmin(event)" class="space-y-4">
-                <input type="password" id="admin-password" required placeholder="Գաղտնաբառ (3627)"
-                    class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-[#0d3b66] outline-none text-sm font-bold text-center tracking-widest">
-                <button type="submit" class="w-full py-3 rounded-2xl brand-gradient text-white font-extrabold text-sm shadow-md cursor-pointer">
-                    Մուտք գործել
-                </button>
-            </form>
+        <input type="tel" id="phone" class="form-input" placeholder="Հեռախոսահամար (+374...) *" style="margin-bottom: 10px;">
+        <button class="btn-register" onclick="addVisitor()">Գրանցել հերթում</button>
+        
+        <!-- NEW: FEEDBACK FOR USER -->
+        <div id="userFeedback" class="user-feedback">
+            <div class="people-ahead-count" id="aheadCount">0</div>
+            <div class="people-ahead-label">👥 Ձեզնից առաջ սպասում է</div>
+            <div style="font-size: 0.8rem; color: #666; margin-top: 8px;">Խնդրում ենք սպասել ծանուցմանը</div>
         </div>
     </div>
 
-    <!-- Telegram & SMS Gateway Settings Modal -->
-    <div id="tg-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-sky-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-extrabold text-[#0d3b66] flex items-center gap-2">
-                    <i class="fa-solid fa-sliders text-sky-600"></i>
-                    Telegram և SMS Կարգավորումներ
-                </h3>
-                <button onclick="toggleTgModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4 text-xs">
-                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 text-sky-900">
-                    <div class="font-bold mb-1"><i class="fa-brands fa-telegram mr-1"></i>Telegram ծանուցում (+37493933627)</div>
-                    <p class="text-sky-700">Եթե լրացնեք Bot Token-ը և Chat ID-ն, ամեն գրանցումից հաղորդագրությունն ավտոմատ կգնա Telegram-ին։</p>
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Telegram Bot Token</label>
-                    <input type="text" id="tg-token" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs">
-                </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Telegram Chat ID</label>
-                    <input type="text" id="tg-chat-id" placeholder="Օրինակ՝ 987654321"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs">
-                </div>
-
-                <div class="pt-2 border-t border-slate-100">
-                    <div class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-comment-sms mr-1 text-emerald-600"></i>Ավտոմատ SMS Gateway API (Ըստ ցանկության)</div>
-                    <p class="text-slate-500 mb-2">Միացրեք Ձեր SMS ծառայության Webhook/API հղումը՝ գրանցվելիս և կանչելիս ավտոմատ SMS ուղարկելու համար։</p>
-                    <input type="url" id="sms-api-url" placeholder="https://api.yoursms.am/send"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs mb-2">
-                    <input type="text" id="sms-api-key" placeholder="API Key / Token"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 font-mono text-xs">
-                </div>
-
-                <button onclick="saveGatewaySettings()" class="w-full py-3 rounded-2xl brand-gradient text-white font-extrabold text-sm shadow-md cursor-pointer">
-                    Պահպանել կարգավորումները
-                </button>
-            </div>
-        </div>
+    <!-- QUEUE LIST (ALWAYS VISIBLE) -->
+    <div class="section-header">
+        <span class="section-title">Հերթի կառավարում</span>
+        <span class="count-badge" id="listCountBadge">0 հոգի</span>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-[#0d3b66] text-white px-4 py-3 rounded-2xl shadow-xl border border-sky-400/30 flex items-center gap-3 text-xs sm:text-sm font-semibold">
-        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-300 text-base"></i>
-        <span id="toast-text"></span>
+    <div class="queue-list" id="queueList">
+        <div style="padding:20px; text-align:center; color:#888;">Հերթը դատարկ է</div>
     </div>
+</div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+<div id="toast" class="toast"></div>
 
-        const ADMIN_PASS = '3627';
-        const TZUG_PHONE = '+37493933627';
+<script>
+    // ==========================================
+    // ⚙️ CONFIGURATION
+    // ==========================================
+    const ADMIN_PHONE = "+37493933627"; 
+    const ADMIN_PASSWORD = "admin123"; // CHANGE THIS PASSWORD
 
-        let isAdminAuthenticated = false;
-        let myActiveTicketId = sessionStorage.getItem('tzug_my_ticket_id') || null;
-        let lastAnnouncedTurnId = null;
+    // ==========================================
+    // STATE & LOGIC
+    // ==========================================
+    let queue = [];
+    let currentServing = null;
+    let servedTotal = 0;
+    let totalStalls = 1; 
+    let isStallBusy = false;
+    let nextId = 100;
+    let isAdminLoggedIn = false;
 
-        let state = {
-            stall: {
-                occupied: false,
-                occupant: null,
-                occupiedSince: null
-            },
-            queue: [],
-            logs: [],
-            ticketCounter: 1
-        };
+    // DOM Elements
+    const elWaiting = document.getElementById('waitingCount');
+    const elServed = document.getElementById('servedCount');
+    const elFree = document.getElementById('freeStalls');
+    const elBusy = document.getElementById('busyStalls');
+    const elCurrentNum = document.getElementById('currentServingNum');
+    const elStallText = document.getElementById('stallStatusText');
+    const elMainBtn = document.getElementById('mainActionBtn');
+    const elQueueList = document.getElementById('queueList');
+    const elListBadge = document.getElementById('listCountBadge');
+    const toast = document.getElementById('toast');
+    
+    const adminPanel = document.getElementById('adminPanel');
+    const loginBtn = document.getElementById('loginBtn');
+    const adminBadge = document.getElementById('adminBadge');
+    const userFeedback = document.getElementById('userFeedback');
+    const aheadCountEl = document.getElementById('aheadCount');
 
-        let settings = {
-            tgToken: '',
-            tgChatId: '',
-            smsApiUrl: '',
-            smsApiKey: ''
-        };
+    function init() { updateUI(); }
 
-        // Firebase Initialization
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'tzug-live-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let stateDocRef = null;
-        let settingsDocRef = null;
-
-        async function initRealtimeSync() {
-            if (!firebaseConfig) {
-                renderAll();
-                return;
-            }
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
-
-                if (!currentUser) return;
-
-                stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tzug_system', 'live_state');
-                settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tzug_system', 'gateway_settings');
-
-                onSnapshot(stateDocRef, (snapshot) => {
-                    if (snapshot.exists()) {
-                        const data = snapshot.data();
-                        state = {
-                            stall: data.stall || { occupied: false, occupant: null, occupiedSince: null },
-                            queue: Array.isArray(data.queue) ? data.queue : [],
-                            logs: Array.isArray(data.logs) ? data.logs : [],
-                            ticketCounter: data.ticketCounter || 1
-                        };
-                    }
-                    checkMyTicketStatus();
-                    renderAll();
-                }, (err) => {
-                    console.error('Realtime sync error:', err);
-                });
-
-                onSnapshot(settingsDocRef, (snapshot) => {
-                    if (snapshot.exists()) {
-                        settings = { ...settings, ...snapshot.data() };
-                    }
-                }, (err) => {
-                    console.error('Settings sync error:', err);
-                });
-            } catch (e) {
-                console.error('Firebase init error:', e);
-                renderAll();
-            }
+    function updateUI() {
+        // Update Stats
+        elWaiting.innerText = queue.length;
+        elServed.innerText = servedTotal;
+        
+        if (isStallBusy) {
+            elFree.innerText = "0";
+            elBusy.innerText = "1";
+            elStallText.innerText = "Խցիկը զբաղված է...";
+            elMainBtn.innerHTML = "✅ Ավարտել (Ազատել)";
+            elMainBtn.style.background = "#2E7D32";
+        } else {
+            elFree.innerText = "1";
+            elBusy.innerText = "0";
+            elStallText.innerText = "Խցիկն ազատ է";
+            elMainBtn.innerHTML = "🔔 Հաջորդը";
+            elMainBtn.style.background = "#1A1A1A";
         }
 
-        async function saveState() {
-            renderAll();
-            if (!db || !currentUser || !stateDocRef) return;
-            try {
-                await setDoc(stateDocRef, state);
-            } catch (e) {
-                console.error('Save state error:', e);
-                showToast('Տվյալների պահպանման սխալ', 'fa-triangle-exclamation text-rose-400');
-            }
-        }
-
-        function checkMyTicketStatus() {
-            const ticketCard = document.getElementById('visitor-ticket-card');
-            const titleEl = document.getElementById('visitor-ticket-status-title');
-            const numEl = document.getElementById('visitor-ticket-num');
-            const msgEl = document.getElementById('visitor-ticket-msg');
-            const leaveBtn = document.getElementById('btn-leave-queue');
-
-            if (!myActiveTicketId) {
-                ticketCard.classList.add('hidden');
-                return;
-            }
-
-            // Check if visitor is currently called into Stall #1
-            if (state.stall.occupied && state.stall.occupant && String(state.stall.occupant.id) === String(myActiveTicketId)) {
-                ticketCard.classList.remove('hidden');
-                titleEl.textContent = 'ՁԵՐ ՀԵՐԹՆ Է — ՄՏԵՔ ԽՑԻԿ №1';
-                titleEl.className = 'text-xs font-black uppercase tracking-wider text-rose-600';
-                numEl.textContent = `#${state.stall.occupant.ticket}`;
-                msgEl.textContent = `${state.stall.occupant.name}, Խցիկ №1-ը ազատվեց Ձեզ համար։ Խնդրում ենք մոտենալ։`;
-                leaveBtn.classList.add('hidden');
-
-                if (lastAnnouncedTurnId !== String(myActiveTicketId)) {
-                    lastAnnouncedTurnId = String(myActiveTicketId);
-                    playChime();
-                    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
-                    document.getElementById('turn-modal-text').textContent =
-                        `${state.stall.occupant.name} (#${state.stall.occupant.ticket}), Խցիկ №1-ը ազատվեց, խնդրում ենք մոտենալ։`;
-                    document.getElementById('visitor-turn-modal').classList.remove('hidden');
-                }
-                return;
-            }
-
-            // Check if visitor is still waiting in the queue
-            const idx = state.queue.findIndex(p => String(p.id) === String(myActiveTicketId));
-            if (idx !== -1) {
-                const me = state.queue[idx];
-                ticketCard.classList.remove('hidden');
-                titleEl.textContent = 'Ձեր կտրոնը հերթում է';
-                titleEl.className = 'text-xs font-extrabold uppercase tracking-wider text-emerald-700';
-                numEl.textContent = `#${me.ticket}`;
-                msgEl.textContent = idx === 0
-                    ? `${me.name}, Դուք հաջորդն եք։ Պատրաստվեք, հենց խցիկն ազատվի՝ կկանչվեք։`
-                    : `${me.name}, Ձեր առջևում կա ${idx} սպասող։ Հերթը հասնելուն պես կստանաք ազդանշան և SMS։`;
-                leaveBtn.classList.remove('hidden');
-                return;
-            }
-
-            // Otherwise visit completed or removed
-            myActiveTicketId = null;
-            sessionStorage.removeItem('tzug_my_ticket_id');
-            ticketCard.classList.add('hidden');
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function formatDuration(sinceTimestamp) {
-            if (!sinceTimestamp) return '00:00';
-            const diffSec = Math.max(0, Math.floor((Date.now() - sinceTimestamp) / 1000));
-            const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
-            const secs = String(diffSec % 60).padStart(2, '0');
-            return `${mins}:${secs}`;
-        }
-
-        function showToast(message, iconClass = 'fa-circle-check text-emerald-300') {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toast-text');
-            const icon = document.getElementById('toast-icon');
-            text.textContent = message;
-            icon.className = `fa-solid ${iconClass} text-base`;
-            toast.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
-        }
-
-        function playChime() {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15);
-                gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.6);
-            } catch (e) {}
-        }
-
-        // Dispatch Telegram Notification to TZug (+37493933627)
-        async function dispatchTelegramToAdmin(message) {
-            let apiStatus = 'Սպասում է ուղարկման';
-            if (settings.tgToken && settings.tgChatId) {
-                try {
-                    const res = await fetch(`https://api.telegram.org/bot${settings.tgToken}/sendMessage`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            chat_id: settings.tgChatId,
-                            text: message
-                        })
-                    });
-                    apiStatus = res.ok ? 'Ուղարկված է Telegram Bot-ով' : 'Telegram API սխալ';
-                } catch (e) {
-                    apiStatus = 'Կապի սխալ (Telegram)';
-                }
-            }
-
-            state.logs.unshift({
-                id: Date.now() + Math.random(),
-                channel: 'telegram',
-                recipient: `TZug (${TZUG_PHONE})`,
-                phoneRaw: TZUG_PHONE,
-                message,
-                status: apiStatus,
-                time: new Date().toLocaleTimeString('hy-AM', { hour: '2-digit', minute: '2-digit' })
+        elCurrentNum.innerText = currentServing ? currentServing.toString().slice(-2) : "--";
+        elListBadge.innerText = queue.length + " հոգի";
+[3.12.2026 12:47 PM] Lilit: elQueueList.innerHTML = '';
+        if(queue.length === 0) {
+            elQueueList.innerHTML = '<div style="padding:20px; text-align:center; color:#888;">Հերթը դատարկ է</div>';
+        } else {
+            queue.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'queue-item';
+                item.innerHTML = `
+                    <div class="q-left">
+                        <div class="q-num-circle">${p.id.toString().slice(-2)}</div>
+                        <div class="q-info">
+                            <h4>${p.firstName} ${p.lastName}</h4>
+                            <p>${p.time} • ${p.phone}</p>
+                        </div>
+                    </div>
+                    <div class="q-status">Սպասում է</div>
+                `;
+                elQueueList.appendChild(item);
             });
-            if (state.logs.length > 50) state.logs.length = 50;
-            await saveState();
+        }
+    }
+
+    // --- ADMIN AUTHENTICATION ---
+    function checkAdminPassword() {
+        if (isAdminLoggedIn) return;
+        const inputPass = prompt("Մուտքագրեք ադմինի գաղտնաբառը.");
+        if (inputPass === ADMIN_PASSWORD) {
+            isAdminLoggedIn = true;
+            loginBtn.style.display = 'none';
+            adminBadge.style.display = 'block';
+            adminPanel.style.display = 'block';
+            showToast("✅ Մուտքը հաստատված է");
+            updateUI();
+        } else if (inputPass !== null) {
+            alert("❌ Սխալ գաղտնաբառ");
+        }
+    }
+
+    function logoutAdmin() {
+        isAdminLoggedIn = false;
+        loginBtn.style.display = 'block';
+        adminBadge.style.display = 'none';
+        adminPanel.style.display = 'none';
+        showToast("🔒 Դուք դուրս եք եկել ադմինից");
+    }
+
+    // --- CORE ACTIONS (ONLY WORK IF ADMIN) ---
+    function handleMainAction() {
+        if (!isAdminLoggedIn) { alert("Միայն ադմինը կարող է կատարել այս գործողությունը"); return; }
+        if (isStallBusy) finishSession();
+        else callNext();
+    }
+
+    function callNext() {
+        if (queue.length === 0) { showToast("❌ Հերթը դատարկ է"); return; }
+
+        const nextPerson = queue.shift();
+        currentServing = nextPerson.id;
+        isStallBusy = true; 
+        
+        // SMS Link for Calling (Works on all phones without internet)
+        const message = 🚽 ԹԶուգ: ${nextPerson.firstName} ${nextPerson.lastName}, Ձեր հերթն է (#${nextPerson.id})! Խնդրում ենք մոտենալ զուգարան:;
+        window.open(sms:${nextPerson.phone}?body=${encodeURIComponent(message)}, '_self');
+        
+        updateUI();
+        showToast(✅ ${nextPerson.firstName}-ի հերթն է);
+    }
+
+    function finishSession() {
+        isStallBusy = false;
+        currentServing = null;
+        servedTotal++;
+        updateUI();
+        showToast("🟢 Խցիկն ազատվեց");
+    }
+
+    function skipPerson() {
+        if (queue.length === 0) return;
+        const skipped = queue.shift();
+        queue.push(skipped);
+        updateUI();
+        showToast(⏭️ ${skipped.firstName} բաց է թողնվել);
+    }
+
+    // --- PUBLIC ACTION: ADD VISITOR WITH FEEDBACK ---
+    function addVisitor() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+
+        if (!firstName  !lastName  !phone) {
+            alert("Խնդրում ենք լրացնել բոլոր դաշտերը");
+            return;
         }
 
-        // Dispatch SMS to Visitor Phone
-        async function dispatchSmsToUser(phone, message) {
-            let smsStatus = 'Պատրաստ է SMS ուղարկման';
-            if (settings.smsApiUrl) {
-                try {
-                    const res = await fetch(settings.smsApiUrl, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(settings.smsApiKey ? { 'Authorization': `Bearer ${settings.smsApiKey}` } : {})
-                        },
-                        body: JSON.stringify({ to: phone, text: message })
-                    });
-                    smsStatus = res.ok ? 'Ավտոմատ SMS-ն ուղարկված է' : 'SMS Gateway սխալ';
-                } catch (e) {
-                    smsStatus = 'SMS API միացման սխալ';
-                }
-            }
+        nextId++;
+        const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        
+        const newVisitor = { id: nextId, firstName, lastName, phone, time: now };
+        queue.push(newVisitor);
 
-            state.logs.unshift({
-                id: Date.now() + Math.random(),
-                channel: 'sms',
-                recipient: phone,
-                phoneRaw: phone,
-                message,
-                status: smsStatus,
-                time: new Date().toLocaleTimeString('hy-AM', { hour: '2-digit', minute: '2-digit' })
-            });
-            if (state.logs.length > 50) state.logs.length = 50;
-            await saveState();
-        }
+        // 1. SHOW FEEDBACK TO USER (How many people ahead)
+        const peopleAhead = queue.length - 1; // Minus the person who just joined
+        userFeedback.style.display = 'block';
+        aheadCountEl.innerText = peopleAhead;
+[3.12.2026 12:47 PM] Lilit: // 2. SEND NOTIFICATION TO ADMIN PHONE VIA SMS
+        const notifyMsg = 🔔 Նոր գրանցում ԹԶուգ: ${firstName} ${lastName}, Հերթ #${nextId}, ${now};
+        window.open(sms:${ADMIN_PHONE}?body=${encodeURIComponent(notifyMsg)}, '_self');
 
-        // Visitor Registration Handler
-        window.handleRegister = async function(event) {
-            event.preventDefault();
-            const nameInput = document.getElementById('input-name');
-            const phoneInput = document.getElementById('input-phone');
-            const urgency = document.querySelector('input[name="urgency"]:checked')?.value || 'normal';
+        // Clear inputs
+        document.getElementById('firstName').value = '';
+        document.getElementById('lastName').value = '';
+        document.getElementById('phone').value = '';
 
-            const name = nameInput.value.trim();
-            const phone = phoneInput.value.trim();
-            if (!name || !phone) return;
+        updateUI();
+        showToast(✅ ${firstName} գրանցված է (#${nextId}));
+    }
 
-            const ticket = `T-${String(state.ticketCounter++).padStart(2, '0')}`;
-            const person = {
-                id: Date.now(),
-                ticket,
-                name,
-                phone,
-                urgency,
-                joinedAt: Date.now()
-            };
+    function showToast(msg) {
+        toast.innerText = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
 
-            myActiveTicketId = String(person.id);
-            sessionStorage.setItem('tzug_my_ticket_id', myActiveTicketId);
+    init();
+</script>
 
-            if (urgency === 'urgent') {
-                const firstNormalIdx = state.queue.findIndex(p => p.urgency !== 'urgent');
-                if (firstNormalIdx === -1) state.queue.push(person);
-                else state.queue.splice(firstNormalIdx, 0, person);
-            } else {
-                state.queue.push(person);
-            }
-
-            await saveState();
-            checkMyTicketStatus();
-
-            const userSmsText = `TZug: Բարև ${name}, Դուք գրանցվեցիք հերթում։ Ձեր կտրոնն է #${ticket}։ Հերթը հասնելուն պես կստանաք կանչի SMS։`;
-            await dispatchSmsToUser(phone, userSmsText);
-
-            const adminTgText = `🔔 TZug Նոր Գրանցում\n👤 Անուն՝ ${name}\n🎫 Կտրոն՝ #${ticket}\n📞 Հեռ.՝ ${phone}\n⚡ Տեսակ՝ ${urgency === 'urgent' ? 'Շատ շտապ 🔥' : 'Սովորական'}`;
-            await dispatchTelegramToAdmin(adminTgText);
-
-            nameInput.value = '';
-            phoneInput.value = '';
-            playChime();
-            showToast(`Գրանցումը հաստատվեց (#${ticket})։ Հերթը թարմացվեց բոլորի մոտ։`);
-        };
-
-        window.leaveMyQueue = async function() {
-            if (!myActiveTicketId) return;
-            state.queue = state.queue.filter(p => String(p.id) !== String(myActiveTicketId));
-            myActiveTicketId = null;
-            sessionStorage.removeItem('tzug_my_ticket_id');
-            await saveState();
-            checkMyTicketStatus();
-            showToast('Դուք դուրս եկաք հերթից');
-        };
-
-        // Admin: Free Stall & Call Next Person
-        window.callNextPerson = async function() {
-            if (state.queue.length === 0) {
-                if (state.stall.occupied) {
-                    await window.releaseStallOnly();
-                } else {
-                    showToast('Հերթում սպասող չկա', 'fa-circle-info text-amber-300');
-                }
-                return;
-            }
-
-            const nextPerson = state.queue.shift();
-            state.stall = {
-                occupied: true,
-                occupant: nextPerson,
-                occupiedSince: Date.now()
-            };
-
-            await saveState();
-            playChime();
-
-            const callSms = `TZug Կանչ: Հարգելի ${nextPerson.name} (#${nextPerson.ticket}), Խցիկ №1-ը ազատվեց։ Խնդրում ենք մոտենալ։ (${TZUG_PHONE})`;
-            await dispatchSmsToUser(nextPerson.phone, callSms);
-
-            showToast(`Կանչվեց #${nextPerson.ticket} ${nextPerson.name}-ը։`);
-        };
-
-        // Admin: Release Stall Only
-        window.releaseStallOnly = async function() {
-            state.stall = {
-                occupied: false,
-                occupant: null,
-                occupiedSince: null
-            };
-            await saveState();
-            showToast('Խցիկ №1-ը նշվեց որպես ազատ');
-        };
-
-        // Admin: Remove Person from Queue
-        window.removeFromQueue = async function(id) {
-            state.queue = state.queue.filter(p => p.id !== id);
-            await saveState();
-            showToast('Մասնակիցը հեռացվեց հերթից');
-        };
-
-        window.clearAllData = async function() {
-            state = {
-                stall: { occupied: false, occupant: null, occupiedSince: null },
-                queue: [],
-                logs: [],
-                ticketCounter: 1
-            };
-            await saveState();
-            showToast('Բոլոր տվյալները մաքրվեցին');
-        };
-
-        // Admin Auth & Views
-        window.toggleAdminModal = function() {
-            if (isAdminAuthenticated) {
-                updateRoleView();
-                return;
-            }
-            document.getElementById('admin-modal').classList.toggle('hidden');
-            document.getElementById('admin-password').value = '';
-            document.getElementById('admin-password').focus();
-        };
-
-        window.verifyAdmin = function(e) {
-            e.preventDefault();
-            const pass = document.getElementById('admin-password').value;
-            if (pass === ADMIN_PASS) {
-                isAdminAuthenticated = true;
-                document.getElementById('admin-modal').classList.add('hidden');
-                updateRoleView();
-                showToast('Բարի գալուստ, TZug կառավարման վահանակ');
-            } else {
-                showToast('Սխալ գաղտնաբառ', 'fa-triangle-exclamation text-rose-400');
-            }
-        };
-
-        window.logoutAdmin = function() {
-            isAdminAuthenticated = false;
-            updateRoleView();
-            showToast('Դուք դուրս եկաք ադմին վահանակից');
-        };
-
-        function updateRoleView() {
-            const visitorView = document.getElementById('visitor-view');
-            const adminView = document.getElementById('admin-view');
-            const btnAdminToggle = document.getElementById('btn-admin-toggle');
-            const btnTgSettings = document.getElementById('btn-tg-settings');
-            const btnAdminLogout = document.getElementById('btn-admin-logout');
-
-            if (isAdminAuthenticated) {
-                visitorView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                btnAdminToggle.classList.add('hidden');
-                btnTgSettings.classList.remove('hidden');
-                btnAdminLogout.classList.remove('hidden');
-            } else {
-                visitorView.classList.remove('hidden');
-                adminView.classList.add('hidden');
-                btnAdminToggle.classList.remove('hidden');
-                btnTgSettings.classList.add('hidden');
-                btnAdminLogout.classList.add('hidden');
-            }
-        }
-
-        window.toggleTgModal = function() {
-            const modal = document.getElementById('tg-modal');
-            modal.classList.toggle('hidden');
-            if (!modal.classList.contains('hidden')) {
-                document.getElementById('tg-token').value = settings.tgToken || '';
-                document.getElementById('tg-chat-id').value = settings.tgChatId || '';
-                document.getElementById('sms-api-url').value = settings.smsApiUrl || '';
-                document.getElementById('sms-api-key').value = settings.smsApiKey || '';
-            }
-        };
-
-        window.saveGatewaySettings = async function() {
-            settings.tgToken = document.getElementById('tg-token').value.trim();
-            settings.tgChatId = document.getElementById('tg-chat-id').value.trim();
-            settings.smsApiUrl = document.getElementById('sms-api-url').value.trim();
-            settings.smsApiKey = document.getElementById('sms-api-key').value.trim();
-            if (db && currentUser && settingsDocRef) {
-                await setDoc(settingsDocRef, settings);
-            }
-            window.toggleTgModal();
-            showToast('Կարգավորումները պահպանվեցին');
-        };
-
-        // Render Functions
-        function renderStall() {
-            const badge = document.getElementById('stall-badge');
-            const box = document.getElementById('stall-display-box');
-            const btnRelease = document.getElementById('btn-release-stall');
-            const visitorStatusIcon = document.getElementById('visitor-status-icon');
-            const visitorStatusText = document.getElementById('visitor-status-text');
-            const visitorOccupantDetails = document.getElementById('visitor-occupant-details');
-            const visitorOccupantName = document.getElementById('visitor-occupant-name');
-            const visitorOccupantTimer = document.getElementById('visitor-occupant-timer');
-
-            if (state.stall.occupied && state.stall.occupant) {
-                visitorStatusIcon.className = 'w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl shrink-0';
-                visitorStatusIcon.innerHTML = '<i class="fa-solid fa-user-clock"></i>';
-                visitorStatusText.textContent = 'Զբաղված է';
-                visitorStatusText.className = 'text-lg font-extrabold text-rose-600';
-                visitorOccupantDetails.classList.remove('hidden');
-                visitorOccupantDetails.classList.add('flex');
-                visitorOccupantName.textContent = `#${state.stall.occupant.ticket} ${state.stall.occupant.name}`;
-                visitorOccupantTimer.textContent = formatDuration(state.stall.occupiedSince);
-
-                badge.textContent = 'ԶԲԱՂՎԱԾ Է';
-                badge.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-rose-100 text-rose-700 border border-rose-200';
-                box.className = 'rounded-2xl p-5 border-2 border-rose-200 bg-rose-50/70 mb-5';
-                box.innerHTML = `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
-                                <i class="fa-solid fa-person-booth"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-rose-200 text-rose-950">#${state.stall.occupant.ticket}</span>
-                                    <h4 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(state.stall.occupant.name)}</h4>
-                                </div>
-                                <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-phone mr-1 text-slate-400"></i>${escapeHtml(state.stall.occupant.phone)}</p>
-                            </div>
-                        </div>
-                        <div class="bg-white px-4 py-2 rounded-xl border border-rose-200 text-center sm:text-right">
-                            <div class="text-[10px] font-bold uppercase text-slate-400">Ներսում է</div>
-                            <div id="occupant-timer" class="text-lg font-black text-rose-600 font-mono">${formatDuration(state.stall.occupiedSince)}</div>
-                        </div>
-                    </div>
-                `;
-                btnRelease.disabled = false;
-            } else {
-                visitorStatusIcon.className = 'relative pulse-ring w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0';
-                visitorStatusIcon.innerHTML = '<i class="fa-solid fa-door-open"></i>';
-                visitorStatusText.textContent = 'Ազատ է (Կարող եք մտնել)';
-                visitorStatusText.className = 'text-lg font-extrabold text-emerald-600';
-                visitorOccupantDetails.classList.add('hidden');
-                visitorOccupantDetails.classList.remove('flex');
-
-                badge.textContent = 'ԱԶԱՏ Է';
-                badge.className = 'px-4 py-1.5 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-700 border border-emerald-200';
-                box.className = 'rounded-2xl p-5 border-2 border-emerald-200 bg-emerald-50/70 mb-5';
-                box.innerHTML = `
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
-                            <i class="fa-solid fa-door-open"></i>
-                        </div>
-                        <div>
-                            <h4 class="text-base sm:text-lg font-extrabold text-emerald-950">Խցիկ №1-ը ազատ է</h4>
-                            <p class="text-xs text-emerald-700">Սեղմեք «Ազատվեց / Կանչել հաջորդին»՝ հերթի հաջորդ մասնակցին կանչելու համար։</p>
-                        </div>
-                    </div>
-                `;
-                btnRelease.disabled = true;
-            }
-        }
-
-        function renderQueue() {
-            const list = document.getElementById('queue-list');
-            const badge = document.getElementById('queue-count-badge');
-            const visitorQueueCount = document.getElementById('visitor-queue-count');
-            const visitorPublicQueueBox = document.getElementById('visitor-public-queue-box');
-            const visitorPublicQueueList = document.getElementById('visitor-public-queue-list');
-
-            badge.textContent = `${state.queue.length} հոգի`;
-            visitorQueueCount.textContent = `${state.queue.length} հոգի`;
-
-            if (state.queue.length === 0) {
-                visitorPublicQueueBox.classList.add('hidden');
-                list.innerHTML = `
-                    <div class="text-center py-8 text-slate-400">
-                        <i class="fa-solid fa-mug-hot text-3xl mb-2 text-sky-200"></i>
-                        <p class="text-sm font-semibold">Հերթում սպասողներ չկան</p>
-                    </div>
-                `;
-                return;
-            }
-
-            // Visitor Public List (without exposing phone numbers)
-            visitorPublicQueueBox.classList.remove('hidden');
-            visitorPublicQueueList.innerHTML = state.queue.map((person, index) => {
-                const isNext = index === 0;
-                return `
-                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs ${isNext ? 'bg-amber-50 border border-amber-200 font-bold text-slate-900' : 'bg-slate-50 border border-slate-100 text-slate-700'}">
-                        <div class="flex items-center gap-2 truncate">
-                            <span class="px-2 py-0.5 rounded-lg bg-[#0d3b66] text-white font-extrabold text-[11px]">#${person.ticket}</span>
-                            <span class="truncate">${escapeHtml(person.name)} ${person.urgency === 'urgent' ? '🔥' : ''}</span>
-                        </div>
-                        <span class="text-[11px] font-bold ${isNext ? 'text-amber-700' : 'text-slate-400'} shrink-0">
-                            ${isNext ? 'Հաջորդն է' : `${index + 1}-րդը հերթում`}
-                        </span>
-                    </div>
-                `;
-            }).join('');
-
-            // Admin Full Queue List
-            list.innerHTML = state.queue.map((person, index) => {
-                const isNext = index === 0;
-                const smsHref = `sms:${encodeURIComponent(person.phone)}?body=${encodeURIComponent(`TZug: ${person.name} (#${person.ticket}), Ձեր հերթն է, մոտեցեք Խցիկ №1-ին։`)}`;
-                return `
-                    <div class="p-4 rounded-2xl border ${isNext ? 'border-amber-300 bg-amber-50/60' : 'border-slate-200 bg-slate-50/50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="px-2.5 py-1 rounded-xl bg-[#0d3b66] text-white font-black text-xs shrink-0">#${person.ticket}</span>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="font-extrabold text-sm text-slate-900">${escapeHtml(person.name)}</span>
-                                    ${person.urgency === 'urgent' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-900">🔥 Շտապ</span>' : ''}
-                                    ${isNext ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Հաջորդը</span>' : ''}
-                                </div>
-                                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(person.phone)}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 self-end sm:self-center">
-                            <a href="${smsHref}" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-[#0d3b66] text-xs font-bold transition-all">
-                                <i class="fa-solid fa-comment-sms mr-1"></i>SMS
-                            </a>
-                            <button onclick="removeFromQueue(${person.id})" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer" title="Հեռացնել">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderLogs() {
-            const container = document.getElementById('logs-list');
-            if (state.logs.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 text-slate-400 text-xs">
-                        <i class="fa-regular fa-envelope-open text-2xl mb-2 text-sky-200"></i>
-                        <p>Դեռ ուղարկված հաղորդագրություններ չկան</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = state.logs.map(log => {
-                const isTg = log.channel === 'telegram';
-                const actionLink = isTg
-                    ? `https://t.me/${log.phoneRaw.replace(/[^+\d]/g, '')}`
-                    : `sms:${encodeURIComponent(log.phoneRaw)}?body=${encodeURIComponent(log.message)}`;
-
-                return `
-                    <div class="p-3.5 rounded-2xl border ${isTg ? 'border-sky-200 bg-sky-50/60' : 'border-emerald-200 bg-emerald-50/50'} text-xs space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="font-extrabold ${isTg ? 'text-sky-800' : 'text-emerald-800'} flex items-center gap-1.5">
-                                <i class="${isTg ? 'fa-brands fa-telegram text-sky-600' : 'fa-solid fa-comment-sms text-emerald-600'}"></i>
-                                ${escapeHtml(log.recipient)}
-                            </span>
-                            <span class="text-[10px] font-bold text-slate-400">${escapeHtml(log.time)}</span>
-                        </div>
-                        <p class="text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(log.message)}</p>
-                        <div class="pt-1.5 border-t border-slate-200/60 flex items-center justify-between">
-                            <span class="text-[10px] font-semibold text-slate-500">${escapeHtml(log.status)}</span>
-                            <a href="${actionLink}" target="_blank" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-[#0d3b66] font-bold text-[11px] transition-all">
-                                ${isTg ? 'Բացել Telegram' : 'Ուղարկել հեռախոսով'}
-                            </a>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderAll() {
-            renderStall();
-            renderQueue();
-            renderLogs();
-        }
-
-        // Live Timer Update Every Second
-        setInterval(() => {
-            if (state.stall.occupied && state.stall.occupiedSince) {
-                const formatted = formatDuration(state.stall.occupiedSince);
-                const adminTimer = document.getElementById('occupant-timer');
-                const visitorTimer = document.getElementById('visitor-occupant-timer');
-                if (adminTimer) adminTimer.textContent = formatted;
-                if (visitorTimer) visitorTimer.textContent = formatted;
-            }
-        }, 1000);
-
-        window.onload = function () {
-            updateRoleView();
-            renderAll();
-            initRealtimeSync();
-        };
-    </script>
 </body>
 </html>
